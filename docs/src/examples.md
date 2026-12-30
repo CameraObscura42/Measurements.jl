@@ -592,6 +592,15 @@ hypot((3 ± 1)*u"m", (4 ± 2)*u"m") # Pythagorean theorem
 2pi*sqrt((5.4 ± 0.3)*u"m" / ((9.81 ± 0.01)*u"m/s^2")) # Pendulum's period
 ```
 
+[`stdscore`](@ref) and [`weightedmean`](@ref) also accept quantities. Quantities
+with compatible units are converted to the unit of the first argument or element.
+
+```@repl
+using Measurements, Unitful
+stdscore((1.3 ± 0.12)*u"m", 1000*u"mm")
+weightedmean([(3.1 ± 0.32)*u"K", (3200 ± 380)*u"mK"])
+```
+
 Integration with `Plots.jl`
 ---------------------------
 

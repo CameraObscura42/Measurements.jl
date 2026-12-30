@@ -39,4 +39,19 @@ function Measurements.uncertainty(x::AbstractQuantity)
     return uncertainty(ustrip(u, x)) * u
 end
 
+# Quantities are converted to the unit of the first argument (or element) and stripped,
+# the plain-number method is applied, and the unit is put back where the result has one.
+# Incompatible dimensions throw a `DimensionError` from `ustrip`.
+
+function Measurements.stdscore(a::AbstractQuantity{<:Measurement}, b::AbstractQuantity)
+    u = unit(a)
+    return stdscore(ustrip(u, a), ustrip(u, b))
+end
+
+function Measurements.weightedmean(iterable::AbstractArray{<:AbstractQuantity{<:Measurement}}; dims=:)
+    isempty(iterable) && throw(ArgumentError("weightedmean: iterable must not be empty"))
+    u = unit(first(iterable))
+    return Measurements.weightedmean(ustrip.(u, iterable); dims=dims) .* u
+end
+
 end

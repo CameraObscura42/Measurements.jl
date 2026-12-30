@@ -1038,6 +1038,27 @@ end
     a = (5 ± 0.1)u"m"
     b = (10 ± 1)u"m"
     @test (QuadGK.quadgk(f, a, b)[1]).val ≈ (F(b) - F(a)).val
+
+    # stdscore and weightedmean with quantities
+    @test stdscore((1.3 ± 0.12)u"m", 1u"m") ≈ stdscore(1.3 ± 0.12, 1)
+    @test stdscore((1.3 ± 0.12)u"m", 1000u"mm") ≈ stdscore(1.3 ± 0.12, 1)
+    @test stdscore((4.7 ± 0.58)u"s", (5 ± 0.01)u"s") ≈ stdscore(4.7 ± 0.58, 5 ± 0.01)
+    @test stdscore((4.7 ± 0.58)u"s", (5000 ± 10)u"ms") ≈ stdscore(4.7 ± 0.58, 5 ± 0.01)
+    @test stdscore((1.3 ± 0.12)u"m", 1u"m") isa Float64
+    @test_throws Unitful.DimensionError stdscore((1.3 ± 0.12)u"m", 1u"s")
+
+    v = [3.1 ± 0.32, 3.2 ± 0.38, 3.5 ± 0.61, 3.8 ± 0.25]
+    w = weightedmean(v .* u"K")
+    @test unit(w) == u"K"
+    @test value(w) ≈ value(weightedmean(v)) * u"K"
+    @test uncertainty(w) ≈ uncertainty(weightedmean(v)) * u"K"
+    wm = weightedmean([v[1] * u"K", v[2] * 1000u"mK"])   # result in the unit of the first element
+    @test unit(wm) == u"K"
+    @test value(wm) ≈ value(weightedmean(v[1:2])) * u"K"
+    m = [v v] .* u"m"
+    @test weightedmean(m; dims=1) ≈ weightedmean([v v]; dims=1) .* u"m"
+    @test_throws ArgumentError weightedmean(typeof(1.0u"m" ± 0.1u"m")[])
+    @test_throws Unitful.DimensionError weightedmean([(1 ± 0.1)u"m", (1 ± 0.1)u"s"])
 end
 
 @testset "Complex measurements" begin
